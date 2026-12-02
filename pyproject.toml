@@ -1,0 +1,27 @@
+[project]
+name = "tagger"
+version = "0.1.0"
+description = "Manage audio metadata tags in music libraries"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    'pandas~=3.1.0',
+    'mutagen~=1.48.0',
+    "openpyxl>=3.1.5",
+]
+
+[project.scripts]
+tagger = "tagger:main"
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "jscpd>=5.4.3",
+    "mypy>=2.4.1",
+    "pandas-stubs>=3.1.0.261029",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
