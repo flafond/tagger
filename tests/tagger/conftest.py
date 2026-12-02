@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from tagger import Excel
+from tagger.spreadsheet import TagExporter
 
 MUSIC_DIR = (Path(__file__).parents[1] / 'data' / 'music').as_posix()
 _test_tagger = None
@@ -32,7 +32,7 @@ def music_copy(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def default_tagger() -> Excel:
+def default_tagger() -> TagExporter:
     '''
     A default Tagger object for use among tests
 
@@ -42,5 +42,5 @@ def default_tagger() -> Excel:
     global _test_tagger
 
     if not _test_tagger:
-        _test_tagger = Excel(MUSIC_DIR)
+        _test_tagger = TagExporter(MUSIC_DIR)
     return _test_tagger

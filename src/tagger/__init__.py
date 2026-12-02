@@ -1,3 +1,3 @@
-from .excel import Excel
+from .spreadsheet import TagExporter, TagImporter
 
-__all__ = ['Excel']
+__all__ = ['TagExporter', 'TagImporter']

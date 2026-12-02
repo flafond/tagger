@@ -7,7 +7,7 @@ from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
-from tagger.importer import FILENAME_HEADER, ImportIssue, TagImporter
+from tagger.spreadsheet.tag_importer import FILENAME_HEADER, ImportIssue, TagImporter
 
 FLAC_ROOT = '/home/frank/projects/tagger/tests/data/music'
 EXCEL_FILE = 'updatedTags.xlsx'
@@ -20,7 +20,7 @@ COLUMN_PIXELS = 125
 PIXELS_PER_WIDTH_UNIT = 7  # Excel widths are in characters of the default font (Calibri 11)
 FIRST_UNFROZEN_CELL = 'B2'  # freezes the rows above and the columns to the left
 
-class Excel:
+class TagExporter:
     def __init__(self, music_dir: str):
         self.music_dir = music_dir
         self.core_tag_names: list[str] = []
@@ -126,6 +126,6 @@ class Excel:
 
 
 if __name__ == '__main__':
-    tm = Excel(FLAC_ROOT)
+    tm = TagExporter(FLAC_ROOT)
     tm.create_excel(EXCEL_FILE)
     print(f'File "{EXCEL_FILE}" created.')

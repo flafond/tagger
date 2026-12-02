@@ -7,6 +7,8 @@ albumcomment
 albumid
 albumstatus
 albumtype
+Alua
+ALUA
 artistid
 artistsort
 buycdurl
@@ -23,6 +25,8 @@ disctotal
 encodedby
 fpcalc
 isrc
+Mapa
+MAPA
 mbid
 MBIDs
 musicbrainz
@@ -45,4 +49,5 @@ trackc
 trackid
 tracknumber
 tracktotal
+Uakti
 workid

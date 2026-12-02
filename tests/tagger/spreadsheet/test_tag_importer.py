@@ -1,3 +1,4 @@
+# type: ignore[reportPrivateImportUsage]
 from pathlib import Path
 
 import pytest
@@ -5,8 +6,8 @@ from mutagen import MutagenError
 from mutagen.flac import FLAC
 from openpyxl import Workbook, load_workbook
 
-from tagger import Excel
-from tagger.importer import ImportIssue
+from tagger.spreadsheet import TagExporter
+from tagger.spreadsheet.tag_importer import ImportIssue
 
 ALUA = '/Uakti/Mapa/01 Alua.flac'
 MAPA = '/Uakti/Mapa/04 Mapa.flac'
@@ -28,7 +29,7 @@ def _write_sheet(excel_path: Path, *rows: list[object]) -> None:
 
 def _import(music_dir: Path, excel_path: Path, *rows: list[object]) -> list[ImportIssue]:
     _write_sheet(excel_path, *rows)
-    return Excel(music_dir.as_posix()).import_excel(excel_path.as_posix())
+    return TagExporter(music_dir.as_posix()).import_excel(excel_path.as_posix())
 
 
 def _audio(music_dir: Path, filename: str) -> FLAC:
@@ -47,7 +48,7 @@ def test_unedited_export_changes_nothing(music_copy: Path, excel_path: Path) -> 
     audio.save()
     before = _snapshot(music_copy)
 
-    tagger = Excel(music_copy.as_posix())
+    tagger = TagExporter(music_copy.as_posix())
     tagger.create_excel(excel_path.as_posix())
 
     assert tagger.import_excel(excel_path.as_posix()) == []
@@ -55,13 +56,13 @@ def test_unedited_export_changes_nothing(music_copy: Path, excel_path: Path) -> 
 
 
 def test_edited_export_updates_only_edited_tag(music_copy: Path, excel_path: Path) -> None:
-    tagger = Excel(music_copy.as_posix())
+    tagger = TagExporter(music_copy.as_posix())
     tagger.create_excel(excel_path.as_posix())
     before = {p: dict(FLAC(p)) for p in music_copy.rglob('*.flac')}
     workbook = load_workbook(excel_path)
     sheet = workbook['Tags']
     genre = [cell.value for cell in sheet[1]].index('genre') + 1
-    sheet.cell(2, genre).value = "['Jazz', 'Vocal']"
+    sheet.cell(2, genre).value = "['Jazz', 'Vocal']" # pyright: ignore[reportAttributeAccessIssue]
     workbook.save(excel_path)
 
     assert tagger.import_excel(excel_path.as_posix()) == []
@@ -95,7 +96,7 @@ def test_list_order_matters(music_copy: Path, excel_path: Path) -> None:
 
 
 def test_new_tag_is_exported_by_same_instance(music_copy: Path, excel_path: Path) -> None:
-    tagger = Excel(music_copy.as_posix())
+    tagger = TagExporter(music_copy.as_posix())
     _write_sheet(excel_path, ['filename', 'mood'], [ALUA, 'calm'])
     assert tagger.import_excel(excel_path.as_posix()) == []
     assert 'mood' in tagger.create_df().columns
@@ -137,7 +138,7 @@ def test_issues_abort_whole_import(
 
 def test_missing_sheet(music_copy: Path, excel_path: Path) -> None:
     Workbook().save(excel_path)
-    issues = Excel(music_copy.as_posix()).import_excel(excel_path.as_posix())
+    issues = TagExporter(music_copy.as_posix()).import_excel(excel_path.as_posix())
     assert issues == [(excel_path.as_posix(), '', 'No sheet named "Tags"')]
 
 

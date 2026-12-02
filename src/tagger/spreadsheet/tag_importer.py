@@ -8,7 +8,7 @@ from mutagen.flac import FLAC
 from openpyxl import load_workbook
 from openpyxl.worksheet.worksheet import Worksheet
 
-from tagger.cell_value import CellError, SheetCell, parse_cell_text, read_cell_text
+from tagger.spreadsheet.cell_value import CellError, SheetCell, parse_cell_text, read_cell_text
 
 FILENAME_HEADER = 'filename'
 EXCEL_FILE = './tests/data/updatedTags.xlsx'

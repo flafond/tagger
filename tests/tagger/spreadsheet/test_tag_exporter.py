@@ -4,8 +4,8 @@ import pytest
 from openpyxl import load_workbook
 from openpyxl.worksheet.worksheet import Worksheet
 
-from tagger import Excel
-from tagger import excel as excel_module
+from tagger.spreadsheet import TagExporter
+from tagger.spreadsheet import tag_exporter as excel_module
 
 EXPECTED_TAG_NAMES = [
     'album',
@@ -26,20 +26,20 @@ EXPECTED_TAG_NAMES = [
 def tag_sheet(music_dir: str, tmp_path: Path) -> Worksheet:
     '''The worksheet written by create_excel, as reloaded from disk.'''
     excel_path = tmp_path / 'tags.xlsx'
-    Excel(music_dir).create_excel(excel_path.as_posix())
+    TagExporter(music_dir).create_excel(excel_path.as_posix())
     return load_workbook(excel_path)['Tags']
 
 
 def test_get_core_tag_names_returns_sorted_union_of_tags(music_dir: str) -> None:
     '''Tags from every FLAC file are merged, de-duplicated and sorted.'''
-    assert Excel(music_dir).get_core_tag_names() == EXPECTED_TAG_NAMES
+    assert TagExporter(music_dir).get_core_tag_names() == EXPECTED_TAG_NAMES
 
 
 def test_get_core_tag_names_is_cached(
     music_dir: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     '''A second call returns the cached list without re-reading any files.'''
-    tagger = Excel(music_dir)
+    tagger = TagExporter(music_dir)
 
     def fail_if_called(*_args: object) -> None:
         pytest.fail('FLAC files were re-read despite a cached result')
@@ -50,7 +50,7 @@ def test_get_core_tag_names_is_cached(
 
 def test_get_core_tag_names_empty_dir(tmp_path: Path) -> None:
     '''A directory with no FLAC files yields no tag names.'''
-    assert Excel(tmp_path.as_posix()).get_core_tag_names() == []
+    assert TagExporter(tmp_path.as_posix()).get_core_tag_names() == []
 
 
 def test_get_core_tag_names_skips_unreadable_file(
@@ -59,7 +59,7 @@ def test_get_core_tag_names_skips_unreadable_file(
     '''An invalid FLAC file is reported and skipped rather than raising.'''
     (tmp_path / 'broken.flac').write_bytes(b'not a flac file')
 
-    assert Excel(tmp_path.as_posix()).get_core_tag_names() == []
+    assert TagExporter(tmp_path.as_posix()).get_core_tag_names() == []
     assert 'broken.flac' in capsys.readouterr().out
 
 
@@ -116,7 +116,7 @@ def test_create_excel_column_widths(tag_sheet: Worksheet) -> None:
 def test_create_excel_empty_dir(tmp_path: Path) -> None:
     '''A directory with no FLAC files yields a styled sheet with only the header.'''
     excel_path = tmp_path / 'tags.xlsx'
-    Excel(tmp_path.as_posix()).create_excel(excel_path.as_posix())
+    TagExporter(tmp_path.as_posix()).create_excel(excel_path.as_posix())
 
     sheet = load_workbook(excel_path)['Tags']
     assert [cell.value for cell in sheet[1]] == ['filename']

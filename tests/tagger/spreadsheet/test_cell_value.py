@@ -4,7 +4,7 @@ import pytest
 from openpyxl import Workbook
 from openpyxl.cell import Cell
 
-from tagger.cell_value import CellError, parse_cell_text, read_cell_text
+from tagger.spreadsheet.cell_value import CellError, parse_cell_text, read_cell_text
 
 
 def _cell(value: object, quote_prefix: bool = False) -> Cell:
