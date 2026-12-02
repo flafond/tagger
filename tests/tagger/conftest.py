@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,17 @@ def music_dir() -> str:
         str: POSIX path of the tests/data/music directory
     '''
     return MUSIC_DIR
+
+
+@pytest.fixture
+def music_copy(tmp_path: Path) -> Path:
+    '''
+    A copy of the sample music library that tests may modify
+
+    Returns:
+        Path: The temporary directory
+    '''
+    return Path(shutil.copytree(MUSIC_DIR, tmp_path / 'music'))
 
 
 @pytest.fixture

@@ -7,9 +7,12 @@ from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
+from tagger.importer import FILENAME_HEADER, ImportIssue, TagImporter
+
 FLAC_ROOT = '/home/frank/projects/tagger/tests/data/music'
 EXCEL_FILE = 'updatedTags.xlsx'
 SHEET_NAME = 'Tags'
+TEXT_FORMAT = '@'  # stops values such as 01 or dates from being converted when typed
 
 HEADER_COLOR = 'ADD8E6'  # light blue
 FIRST_COLUMN_PIXELS = 350
@@ -23,7 +26,7 @@ class Excel:
         self.core_tag_names: list[str] = []
         self.get_core_tag_names()
         self.df : pd.DataFrame | None = None
-        self.all_tag_names = ['filename']
+        self.all_tag_names = [FILENAME_HEADER]
         self.all_tag_names.extend(self.core_tag_names)
 
     def get_core_tag_names(self) -> list[str]:
@@ -76,8 +79,29 @@ class Excel:
             df.to_excel(writer, sheet_name=SHEET_NAME, index=False)
             self._style_sheet(writer.sheets[SHEET_NAME])
 
+    def import_excel(self, excel_path: str) -> list[ImportIssue]:
+        '''
+        Updates the tags of the music files to match a (manually edited) spreadsheet.
+
+        Nothing is updated if there are any issues with the spreadsheet.
+
+        Args:
+            excel_path (str): Path to a spreadsheet, as written by `create_excel`
+
+        Returns:
+            list[ImportIssue]: (file, tag, error message) tuples, `[]` if successful
+        '''
+        issues = TagImporter(self.music_dir, excel_path, SHEET_NAME).run()
+        self._reload_tag_names()
+        return issues
+
+    def _reload_tag_names(self) -> None:
+        self.core_tag_names = []
+        self.all_tag_names = [FILENAME_HEADER, *self.get_core_tag_names()]
+
     def _style_sheet(self, sheet: Worksheet) -> None:
         self._style_header(sheet)
+        self._format_data_as_text(sheet)
         self._set_column_widths(sheet)
         sheet.freeze_panes = FIRST_UNFROZEN_CELL
         sheet.auto_filter.ref = sheet.dimensions
@@ -88,6 +112,11 @@ class Excel:
         for cell in sheet[1]:
             cell.font = font
             cell.fill = fill
+
+    def _format_data_as_text(self, sheet: Worksheet) -> None:
+        for row in sheet.iter_rows(min_row=2):
+            for cell in row:
+                cell.number_format = TEXT_FORMAT
 
     def _set_column_widths(self, sheet: Worksheet) -> None:
         for column in range(1, sheet.max_column + 1):

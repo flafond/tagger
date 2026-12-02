@@ -87,6 +87,13 @@ def test_create_excel_header_is_bold_on_light_blue(tag_sheet: Worksheet) -> None
         assert cell.fill.fill_type is None
 
 
+def test_create_excel_formats_data_as_text(tag_sheet: Worksheet) -> None:
+    '''Every data cell is Text, including the blank ones.'''
+    data_cells = [cell for row in tag_sheet.iter_rows(min_row=2) for cell in row]
+    assert any(cell.value is None for cell in data_cells)
+    assert {cell.number_format for cell in data_cells} == {'@'}
+
+
 def test_create_excel_freezes_top_row_and_first_column(tag_sheet: Worksheet) -> None:
     '''B2 is the first cell that scrolls.'''
     assert tag_sheet.freeze_panes == 'B2'
