@@ -1,0 +1,34 @@
+from pathlib import Path
+
+import pytest
+
+from tagger import Excel
+
+MUSIC_DIR = (Path(__file__).parents[1] / 'data' / 'music').as_posix()
+_test_tagger = None
+
+
+@pytest.fixture
+def music_dir() -> str:
+    '''
+    Path to the sample music library used by tests
+
+    Returns:
+        str: POSIX path of the tests/data/music directory
+    '''
+    return MUSIC_DIR
+
+
+@pytest.fixture
+def default_tagger() -> Excel:
+    '''
+    A default Tagger object for use among tests
+
+    Returns:
+        Tagger: Tagger of tests/data/music directory
+    '''
+    global _test_tagger
+
+    if not _test_tagger:
+        _test_tagger = Excel(MUSIC_DIR)
+    return _test_tagger
