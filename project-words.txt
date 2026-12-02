@@ -12,6 +12,7 @@ artistsort
 buycdurl
 capsys
 catalognumber
+Chromaprint
 composerid
 composersort
 cuesheet
@@ -20,10 +21,16 @@ discnumber
 discsubtitle
 disctotal
 encodedby
+fpcalc
 isrc
+mbid
+MBIDs
 musicbrainz
+musicbrainzngs
 originaldate
 originalyear
+pyacoustid
+Radiohead
 releasecountry
 releasedate
 releasegroupid

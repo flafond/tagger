@@ -24,7 +24,19 @@ dev = [
     "pandas-stubs>=3.1.0.261029",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
+    "types-openpyxl>=3.1.5.20261122",
 ]
 
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["Q"]
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+multiline-quotes = "single"
+docstring-quotes = "single"
+
 [tool.ruff.format]
-quote-style = "single"
+quote-style = "preserve"

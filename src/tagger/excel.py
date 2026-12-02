@@ -3,9 +3,19 @@ from typing import Any
 
 import pandas as pd
 from mutagen.flac import FLAC
+from openpyxl.styles import Font, PatternFill
+from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.worksheet import Worksheet
 
 FLAC_ROOT = '/home/frank/projects/tagger/tests/data/music'
 EXCEL_FILE = 'updatedTags.xlsx'
+SHEET_NAME = 'Tags'
+
+HEADER_COLOR = 'ADD8E6'  # light blue
+FIRST_COLUMN_PIXELS = 350
+COLUMN_PIXELS = 125
+PIXELS_PER_WIDTH_UNIT = 7  # Excel widths are in characters of the default font (Calibri 11)
+FIRST_UNFROZEN_CELL = 'B2'  # freezes the rows above and the columns to the left
 
 class Excel:
     def __init__(self, music_dir: str):
@@ -62,10 +72,31 @@ class Excel:
 
     def create_excel(self, excel_path: str) -> None:
         df = self.create_df()
-        df.to_excel(excel_path, sheet_name='Tags', index=False)
+        with pd.ExcelWriter(excel_path, engine='openpyxl') as writer:
+            df.to_excel(writer, sheet_name=SHEET_NAME, index=False)
+            self._style_sheet(writer.sheets[SHEET_NAME])
+
+    def _style_sheet(self, sheet: Worksheet) -> None:
+        self._style_header(sheet)
+        self._set_column_widths(sheet)
+        sheet.freeze_panes = FIRST_UNFROZEN_CELL
+        sheet.auto_filter.ref = sheet.dimensions
+
+    def _style_header(self, sheet: Worksheet) -> None:
+        font = Font(bold=True)
+        fill = PatternFill('solid', fgColor=HEADER_COLOR)
+        for cell in sheet[1]:
+            cell.font = font
+            cell.fill = fill
+
+    def _set_column_widths(self, sheet: Worksheet) -> None:
+        for column in range(1, sheet.max_column + 1):
+            pixels = FIRST_COLUMN_PIXELS if column == 1 else COLUMN_PIXELS
+            width = pixels / PIXELS_PER_WIDTH_UNIT
+            sheet.column_dimensions[get_column_letter(column)].width = width
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     tm = Excel(FLAC_ROOT)
     tm.create_excel(EXCEL_FILE)
     print(f'File "{EXCEL_FILE}" created.')
