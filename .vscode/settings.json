@@ -1,0 +1,29 @@
+{
+    "python-envs.defaultEnvManager": "ms-python.python:venv",
+    "python-envs.defaultPackageManager": "ms-python.python:uv",
+    "cSpell.words": [
+        "Calibri",
+        "conftest",
+        "docstrings",
+        "mypy",
+        "openpyxl",
+        "pycache",
+        "pychase",
+        "pyproject",
+        "pytest",
+        "sheetnames",
+        "venv",
+        "virtualenvs"
+    ],
+    "python.analysis.extraPaths": [
+    "src"
+],
+"python.testing.pytestArgs": [
+    "tests"
+],
+"python.testing.unittestEnabled": false,
+"python.testing.pytestEnabled": true,
+"[python]": {
+    "editor.formatOnSave": false
+}
+}
